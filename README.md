@@ -16,7 +16,8 @@ gilbert-portfolio-v6/
 │   ├── sman1-klaten-photo.webp
 │   ├── topographic-contours.svg
 │   ├── xblarblarr-dashboard.webp
-│   └── floe-mark.png
+│   ├── floe-mark.png
+│   └── grizz-head.svg
 └── projects/
     ├── sate-master/
     │   └── index.html
@@ -90,3 +91,7 @@ Paket ini telah disiapkan untuk `https://gilbertevanarkananta.my.id/`. File `rob
 ## Floe project
 
 Floe ditampilkan sebagai proyek aplikasi desktop Windows pada `projects/floe/`. Halaman studi proyek memuat gambaran produk, fitur, privasi, persyaratan sistem, cara memulai, FAQ, dan demo interaktif asli di `projects/floe/demo.html`. Installer tidak disertakan di repository portofolio; distribusikan melalui GitHub Releases dan tautkan alamat rilis yang benar saat tersedia.
+
+
+Floe official website and download entry point: https://floe.web.id/
+The notch mascot uses `assets/grizz-head.svg`, based on the supplied Grizz reference.
