@@ -15,10 +15,15 @@ gilbert-portfolio-v6/
 │   ├── gilbert-portrait.webp
 │   ├── sman1-klaten-photo.webp
 │   ├── topographic-contours.svg
-│   └── xblarblarr-dashboard.webp
+│   ├── xblarblarr-dashboard.webp
+│   └── floe-mark.png
 └── projects/
-    └── sate-master/
-        └── index.html
+    ├── sate-master/
+    │   └── index.html
+    └── floe/
+        ├── index.html
+        ├── floe.css
+        └── demo.html
 ```
 
 ## Menjalankan di komputer
@@ -45,7 +50,7 @@ gilbert-portfolio-v6/
 - Beranda dengan kartu identitas lanyard yang bisa diseret.
 - Profil dan latar ketertarikan pada SECURE divisi Production.
 - Empat area eksplorasi, toolkit, dan proses membangun karya.
-- Perjalanan belajar dan dua proyek utama: XBLARBLARR serta Sate Master 3D.
+- Perjalanan belajar dan tiga proyek: XBLARBLARR, Sate Master 3D, serta Floe untuk Windows.
 - Prinsip berkarya, mini idea lab, FAQ, dan kontak Instagram.
 
 ## Interaksi yang tersedia
@@ -56,11 +61,11 @@ gilbert-portfolio-v6/
 - Adegan proses yang tersusun bertahap saat discroll.
 - Generator ide mini dengan tombol salin.
 - FAQ accordion.
-- Demo Sate Master 3D di `projects/sate-master/index.html`.
+- Demo Sate Master 3D di `projects/sate-master/index.html`; studi proyek Floe dan demo animasinya di `projects/floe/`.
 
 ## Catatan konten
 
-Informasi profil disusun dari detail yang diberikan: siswa SMA Negeri 1 Klaten, mengikuti ekstrakurikuler SECURE di divisi Production, tertarik pada web development, menggunakan Google Apps Script dan Google Sheets untuk proyek XBLARBLARR, serta membuat eksperimen Sate Master 3D. Daftar teknologi bukan klaim tingkat kemahiran profesional.
+Informasi profil disusun dari detail yang diberikan: siswa SMA Negeri 1 Klaten, mengikuti ekstrakurikuler SECURE di divisi Production, tertarik pada web development, menggunakan Google Apps Script dan Google Sheets untuk proyek XBLARBLARR, membuat eksperimen Sate Master 3D, serta mengembangkan Floe dengan C#/.NET 8 dan WPF. Daftar teknologi bukan klaim tingkat kemahiran profesional.
 
 
 ## V6 final polish notes
@@ -80,3 +85,8 @@ Informasi profil disusun dari detail yang diberikan: siswa SMA Negeri 1 Klaten, 
 ## SEO dan domain
 
 Paket ini telah disiapkan untuk `https://gilbertevanarkananta.my.id/`. File `robots.txt`, `sitemap.xml`, Open Graph cover, canonical, metadata, dan JSON-LD sudah disertakan. Baca `SEO-DOMAIN-GUIDE.md` untuk pengaturan DNS IDwebhost, custom domain Vercel, serta verifikasi dan pengiriman sitemap melalui Google Search Console.
+
+
+## Floe project
+
+Floe ditampilkan sebagai proyek aplikasi desktop Windows pada `projects/floe/`. Halaman studi proyek memuat gambaran produk, fitur, privasi, persyaratan sistem, cara memulai, FAQ, dan demo interaktif asli di `projects/floe/demo.html`. Installer tidak disertakan di repository portofolio; distribusikan melalui GitHub Releases dan tautkan alamat rilis yang benar saat tersedia.

@@ -468,7 +468,7 @@
   const toolFocusDetail = $('#toolFocusDetail');
   const toolFocusApplication = $('#toolFocusApplication');
   const toolFocusSymbol = $('#toolFocusSymbol');
-  const toolSymbols = { html: '5', css: '✳', javascript: 'JS', 'apps-script': '{ }', sheets: '▦', three: '◇' };
+  const toolSymbols = { html: '5', css: '✳', javascript: 'JS', 'apps-script': '{ }', sheets: '▦', three: '◇', csharp: 'C#', wpf: 'W' };
   toolCards.forEach((tool, index) => {
     tool.addEventListener('click', () => {
       toolCards.forEach(item => { item.classList.remove('is-active'); item.setAttribute('aria-pressed', 'false'); });

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floe — demo fitur (animasi)</title>
+<style>
+:root{--acc:#7dd3fc;--bg:#0b0b0f}
+*{box-sizing:border-box;margin:0}
+body{background:#050507;color:#fff;font-family:"Segoe UI",Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 12px;gap:14px}
+h1{font-size:15px;font-weight:600;color:#9ca3af}h1 b{color:#fff;font-size:18px}
+#stage{position:relative;width:min(1000px,100%);aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 20% 110%,#5b3fd1 0,transparent 55%),radial-gradient(90% 80% at 90% 0,#1d6fe0 0,transparent 55%),linear-gradient(160deg,#101428,#1b1340);box-shadow:0 20px 60px #0008}
+#notch{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--bg);border-radius:0 0 22px 22px;width:190px;height:38px;transition:width .55s cubic-bezier(.2,.9,.2,1),height .55s cubic-bezier(.2,.9,.2,1),background .6s;z-index:5}
+#notch::before,#notch::after{content:"";position:absolute;top:0;width:14px;height:14px}
+#notch::before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,var(--bg) 14px)}
+#notch::after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,var(--bg) 14px)}
+#in{width:100%;height:100%;overflow:hidden;border-radius:inherit;transition:opacity .2s;display:flex;align-items:center;justify-content:center}
+.row{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:14px;font-weight:600}
+.m{color:#9ca3af;font-weight:400;font-size:12px}
+.ring{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--acc);display:grid;place-items:center;flex:none}
+.g{border-color:#34d399}.g svg{fill:#34d399;width:10px}
+.pnl{width:100%;height:100%;padding:14px 26px 12px;display:flex;flex-direction:column;gap:9px;text-align:left}
+.hd{display:flex;justify-content:space-between;align-items:center;height:36px}
+.hd b{font-size:16px;display:block}.hd span{font-size:11px;color:#9ca3af}
+.t{font-size:20px;font-weight:600;text-align:right}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:auto}.dots i{width:6px;height:6px;border-radius:3px;background:#4b5563}.dots i.on{width:18px;background:var(--acc)}
+.bar{height:5px;border-radius:3px;background:#1f2937;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.card{background:#14141a;border-radius:12px;padding:9px 12px}
+.art{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#ef4444 60%,#7c3aed);flex:none}
+.lyr{flex:1;border-left:1px solid #1f2937;padding-left:18px;font-size:17px;font-weight:600;color:#6b7280;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.lyr div{transition:.4s}.lyr .on{color:#fff}
+.pill{font-size:11px;background:#1f2937;color:#d1d5db;border-radius:9px;padding:4px 10px}
+.fade{animation:up .4s both}@keyframes up{from{opacity:0;transform:translateY(9px)}}
+.sl{animation:sl 1.6s ease-in-out infinite}@keyframes sl{50%{transform:translateY(-1px)}}
+.wv{transform-origin:50% 100%;animation:wv .3s ease-in-out 8 alternate}@keyframes wv{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+.grow{animation:gr 5s linear both}@keyframes gr{from{width:0}}
+#pal{position:absolute;left:50%;top:26%;transform:translateX(-50%);width:min(560px,88%);background:#101015;border:1px solid #26262e;border-radius:18px;padding:14px 18px;display:none;z-index:6}
+#pal .q{font-size:19px;min-height:30px}#pal .r{margin-top:10px;padding:9px 12px;border-radius:10px;background:#1f2937;font-weight:600;display:none}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:34px 22px 18px;background:linear-gradient(transparent,#000a);text-align:center}
+#cap b{font-size:clamp(16px,2.6vw,26px);display:block}#cap span{color:#d1d5db;font-size:clamp(12px,1.5vw,15px)}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1000px}
+nav button,#ctl button{background:#16161b;border:1px solid #26262e;color:#d1d5db;border-radius:999px;padding:8px 15px;font:inherit;font-size:13px;cursor:pointer}
+nav button.on{background:#fff;color:#000;border-color:#fff}
+#ctl{display:flex;gap:8px}
+body.rec nav,body.rec #ctl,body.rec h1{display:none}body.rec{padding:0}body.rec #stage{width:100vw;border-radius:0}
+</style></head><body>
+<h1><b>Floe</b> · demo fitur (animasi ilustrasi)</h1>
+<div id="stage"><div id="notch"><div id="in"></div></div><div id="pal"><div class="q"></div><div class="r"></div></div><div id="cap"></div></div>
+<nav id="chips"></nav>
+<div id="ctl"><button id="auto">Putar otomatis: ON</button><button id="rec">Mode rekam (layar penuh)</button></div>
+<script>
+const $=s=>document.querySelector(s);
+const bear=m=>`<svg viewBox="0 0 46 40" width="${m=='big'?34:26}" ${m=='z'?'class="sl"':''}><circle cx="9" cy="9" r="6.5" fill="#e0f2fe"/><circle cx="31" cy="9" r="6.5" fill="#e0f2fe"/><circle cx="9.5" cy="9.5" r="3.5" fill="#7dd3fc"/><circle cx="30.5" cy="9.5" r="3.5" fill="#7dd3fc"/><ellipse cx="20" cy="23" rx="17" ry="15" fill="#f0f9ff"/>${m=='z'?'<path d="M12 22h5M23 22h5" stroke="#0b0b0f" stroke-width="1.6" stroke-linecap="round"/><text x="33" y="8" fill="#7dd3fc" font-size="9" font-weight="700">zZ</text>':'<ellipse cx="14" cy="22" rx="2.5" ry="3" fill="#0b0b0f"/><ellipse cx="26" cy="22" rx="2.5" ry="3" fill="#0b0b0f"/>'}<ellipse cx="20" cy="28.5" rx="3.5" ry="2.5" fill="#0b0b0f"/>${m=='w'?'<ellipse class="wv" cx="39" cy="24" rx="4.5" ry="6" fill="#f0f9ff" stroke="#bae6fd"/>':''}</svg>`;
+const bolt='<svg viewBox="0 0 10 14"><path d="M6 0L0 8h4l-1 6 7-9H6z"/></svg>';
+const ic=(d,c='#7dd3fc')=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const hd=(t,s)=>`<div class="hd"><div class="row">${bear('big')}<div><b>${t}</b><span>${s}</span></div></div><div><div class="t">13:12</div><span class="m">82% ⚡</span></div></div>`;
+const dots=n=>`<div class="dots">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<i class="${i==n?'on':''}"></i>`).join('')}</div>`;
+let timers=[];const T=(f,ms)=>timers.push(setInterval(f,ms));
+const lines=['Di atas kertas langit biru','dan kita menulis namanya','sambil menunggu senja jatuh','lalu pulang dengan tenang'];
+const S=[
+{id:'standby',l:'Standby',c:['Pil kecil yang hidup','Jam, baterai, dan maskot Grizz. Hanya menggambar saat ada yang bergerak.'],w:190,h:38,
+ h_:()=>`<div class="row fade">${bear('')}13:12<span class="ring g">${bolt.replace('<svg','<svg ')}</span><span class="m">100%</span></div>`},
+{id:'musik',l:'Musik & lirik',c:['Musik dari pemutar apa pun','Sampul, kontrol, progres, dan lirik sinkron. Warna sampul menjadi gradasi di bawah notch.'],w:660,h:190,bg:'linear-gradient(#0b0b0f 35%,#4c3a9a)',
+ h_:()=>`<div class="pnl fade" style="flex-direction:row;gap:20px;padding:20px 28px"><div style="width:250px;display:flex;flex-direction:column;gap:9px;justify-content:center"><div class="row"><div class="art"></div><div><b style="font-size:16px">Langit di Kertas</b><div class="m">Lumen Coda</div></div></div><div class="bar"><i class="grow" style="width:100%;animation-duration:20s"></i></div><div class="row" style="justify-content:center;gap:20px;font-size:18px">⏮ ⏸ ⏭</div></div><div class="lyr" id="ly">${lines.map((x,i)=>`<div class="${i==0?'on':''}">${x}</div>`).join('')}</div></div>`,
+ a:()=>{let i=0;T(()=>{i=(i+1)%4;document.querySelectorAll('#ly div').forEach((d,k)=>d.className=k==i?'on':'')},1800)}},
+{id:'lirik',l:'Lirik di pil',c:['Lirik langsung di notch','Baris berganti dengan animasi dan lebar pil menyesuaikan teks.'],w:430,h:38,bg:'linear-gradient(#0b0b0f 20%,#5b3fd1)',
+ h_:()=>`<div class="row"><div class="art" style="width:20px;height:20px;border-radius:5px"></div><span id="lp" class="fade">${lines[0]}</span></div>`,
+ a:()=>{let i=0;T(()=>{i=(i+1)%4;const e=$('#lp');e.className='';void e.offsetWidth;e.className='fade';e.textContent=lines[i]},1800)}},
+{id:'timer',l:'Timer & Pomodoro',c:['Fokus yang rapi','Timer, Pomodoro otomatis, dan stopwatch. Saat selesai, nada alarm berulang.'],w:440,h:170,
+ h_:()=>`<div class="pnl fade">${hd('Beranda','Senin, 7 Desember 2026')}<div class="card"><div class="row" style="justify-content:space-between"><div><div style="font-size:30px;font-weight:600" id="tm">24:59</div><span class="m">Fokus 2/4</span></div><div class="row"><span class="pill">Timer</span><span class="pill" style="color:var(--acc)">Pomodoro</span><span class="pill">Stopwatch</span></div></div></div></div>`,
+ a:()=>{let s=1499;T(()=>{s--;$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}},
+{id:'notif',l:'Notifikasi & OTP',c:['Pesan masuk di notch','WhatsApp, Telegram, dan lainnya. Kode OTP bisa disalin dengan satu klik.'],w:430,h:38,
+ h_:()=>`<div class="row fade" id="nt"><span class="ring g" style="background:#25d366"></span>Rani: Jadi ketemu jam 4?</div>`,
+ a:()=>{let k=0;T(()=>{k=1-k;$('#nt').innerHTML=k?'<span class="ring" style="border-color:#34d399"></span>Kode 482913 • klik untuk menyalin':'<span class="ring g" style="background:#25d366"></span>Rani: Jadi ketemu jam 4?'},2300)}},
+{id:'ports',l:'USB & port',c:['Tahu saat ada yang dicolok','Flashdisk, USB, HDMI/VGA, headphone, charger, Wi-Fi, dan Bluetooth.'],w:340,h:38,
+ h_:()=>`<div class="row fade" id="pt">${ic('M12 4v15M9 7l3-3 3 3M12 14l5-3.5v-2M12 11.5L7 8.5v-2')}Flashdisk tersambung (E:) • 32 GB</div>`,
+ a:()=>{const v=[['M12 4v15M9 7l3-3 3 3M12 14l5-3.5v-2M12 11.5L7 8.5v-2','Flashdisk tersambung (E:) • 32 GB'],['M3 5h18v11H3zM9 20h6M12 16v4','Layar tambahan tersambung (2 layar)'],['M4 14v-2a8 8 0 0116 0v2M4 14h4v5H4zM20 14h-4v5h4z','Headphone tersambung']];let i=0;T(()=>{i=(i+1)%3;$('#pt').innerHTML=ic(v[i][0])+v[i][1]},1800)}},
+{id:'sholat',l:'Sholat',c:['Jadwal sholat offline','Dihitung di laptopmu. Pengingat, adzan, dan jeda musik otomatis. Bisa dimatikan.'],w:440,h:230,
+ h_:()=>`<div class="pnl fade">${hd('Sholat','Surakarta')}<div><span class="m">Sholat berikutnya</span><div style="font-size:24px;font-weight:700">Maghrib 17:48</div><span class="m">dalam 4 jam 12 menit</span></div>${[['Subuh','04:12'],['Dzuhur','11:42'],['Ashar','15:03']].map(r=>`<div class="row" style="justify-content:space-between;font-weight:400;color:#9ca3af"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${dots(2)}</div>`},
+{id:'air',l:'Air & pengingat',c:['Jangan lupa minum','Target harian, catat gelas, grafik 7 hari, dan pengingat mata 20-20-20.'],w:440,h:210,
+ h_:()=>`<div class="pnl fade">${hd('Air','Senin, 7 Desember 2026')}<div style="font-size:22px;font-weight:700">1,5 L <span class="m">/ 2 L</span></div><div class="bar"><i class="grow" style="width:75%;animation-duration:1.4s"></i></div><div class="row"><span class="pill" style="color:var(--acc)">+ 250 ml</span><span class="pill">+ 500 ml</span></div><div class="row" style="gap:12px;align-items:flex-end;height:38px">${[60,90,50,100,70,85,75].map(p=>`<i style="width:20px;border-radius:4px;background:var(--acc);height:${p*.34}px;opacity:.8"></i>`).join('')}</div></div>`},
+{id:'tugas',l:'Tugas & Shelf',c:['Tugas dan file sementara','Daftar tugas dengan pengingat, serta Shelf: seret file ke notch dan seret keluar lagi.'],w:440,h:230,
+ h_:()=>`<div class="pnl fade">${hd('Tugas','3 belum selesai')}${[['Kirim laporan','09:00',1],['Beli susu','17:30',0],['Belajar Pomodoro','',0]].map(r=>`<div class="row"><span class="ring" style="width:18px;height:18px;border-width:2px;${r[2]?'background:var(--acc)':''}"></span><span style="font-weight:400;${r[2]?'text-decoration:line-through;color:#6b7280':''}">${r[0]}</span><span class="m">${r[1]}</span></div>`).join('')}${dots(4)}</div>`},
+{id:'palet',l:'Palet perintah',c:['Ctrl + Alt + Spasi','Hitung, ubah satuan dan kurs, terjemahkan, tanya AI, tambah tugas, buka aplikasi.'],w:190,h:38,
+ h_:()=>`<div class="row">${bear('')}13:12</div>`,
+ a:()=>{const p=$('#pal'),q=p.querySelector('.q'),r=p.querySelector('.r');p.style.display='block';r.style.display='none';const qs=[['100 usd to idr=','Rp 1.612.400'],['tr hello world','Halo dunia'],['todo beli susu 17:30','Tugas ditambahkan']];let n=0,i=0;q.textContent='';const go=()=>{const s=qs[n][0];if(i<s.length){q.textContent=s.slice(0,++i);r.style.display='none'}else{r.textContent=qs[n][1];r.style.display='block'}};T(go,95);T(()=>{n=(n+1)%3;i=0;q.textContent=''},3600)},
+ z:()=>{$('#pal').style.display='none'}},
+{id:'hp',l:'Sambung HP',c:['Laptop ⇄ HP lewat QR','Kirim file dan teks lewat Wi-Fi yang sama. Server lokal, berhenti otomatis.'],w:440,h:250,
+ h_:()=>`<div class="pnl fade">${hd('Alat','Sambung HP')}<div class="row" style="gap:16px;align-items:center"><div style="width:96px;height:96px;background:#fff;border-radius:8px;display:grid;grid-template-columns:repeat(9,1fr);padding:6px;gap:1px">${Array.from({length:81},(_,i)=>`<i style="background:${(i*7+i%5+(i>>3))%3?'#000':'#fff'}"></i>`).join('')}</div><div style="font-weight:400;white-space:normal"><b>Pindai dari HP</b><div class="m">Wi-Fi yang sama. Kirim file/teks ke laptop atau unduh isi Shelf.</div></div></div></div>`},
+{id:'maskot',l:'Maskot Grizz',c:['Grizz hidup di notch','Berkedip, mengantuk, tidur saat laptop dibiarkan, lalu melambai menyapamu kembali.'],w:230,h:38,
+ h_:()=>`<div class="row" id="mk">${bear('z')}<span class="m">tidur…</span></div>`,
+ a:()=>{let k=0;T(()=>{k=1-k;$('#mk').innerHTML=k?bear('w')+'Hai! Selamat datang kembali':bear('z')+'<span class="m">tidur…</span>';$('#notch').style.width=(k?330:230)+'px'},2800)}}
+];
+let cur=0,auto=true,tm;
+function show(i){cur=i;timers.forEach(clearInterval);timers=[];const o=S.find(s=>s.z);if(o)o.z();const s=S[i];
+document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('on',k==i));
+const inn=$('#in');inn.style.opacity=0;
+setTimeout(()=>{inn.innerHTML=s.h_();const n=$('#notch');n.style.width=s.w+'px';n.style.height=s.h+'px';n.style.setProperty('--bg','#0b0b0f');n.style.background=s.bg||'var(--bg)';inn.style.opacity=1;$('#cap').innerHTML=`<b>${s.c[0]}</b><span>${s.c[1]}</span>`;s.a&&s.a()},200);
+clearTimeout(tm);if(auto)tm=setTimeout(()=>show((i+1)%S.length),i==1||i==3?7500:5200)}
+$('#chips').innerHTML=S.map((s,i)=>`<button onclick="show(${i})">${s.l}</button>`).join('');
+$('#auto').onclick=e=>{auto=!auto;e.target.textContent='Putar otomatis: '+(auto?'ON':'OFF');clearTimeout(tm);if(auto)show(cur)};
+$('#rec').onclick=()=>{document.body.classList.toggle('rec');auto=true;show(0)};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('rec')});
+show(0);
+</script></body></html>
