@@ -38,55 +38,6 @@
   window.addEventListener('load', finishLoader, { once: true });
   window.setTimeout(finishLoader, 2400);
 
-
-  // Ambient collaborative pointers: a tasteful live-build moment, without changing page layout.
-  const buildLayer = $('#collabBuild');
-  const buildCursors = $('#buildCursors');
-  if (buildLayer && buildCursors && !reducedMotion) {
-    const collaborators = [
-      {name:'Evan', role:'Design', color:'#9db5ff'},
-      {name:'Kenzie', role:'Layout', color:'#74e4ce'},
-      {name:'Studio', role:'Motion', color:'#ff9eb8'},
-      {name:'Dev 04', role:'Details', color:'#ffd47c'}
-    ];
-    const cursorNodes = collaborators.map((person, index) => {
-      const node = document.createElement('div');
-      node.className = 'build-cursor';
-      node.style.setProperty('--cursor-color', person.color);
-      node.innerHTML = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 1L21 17L12.8 17.8L17.2 26L13.7 27.5L9.3 19.2L4.1 25Z" fill="'+person.color+'" stroke="#101323" stroke-width="1.5" stroke-linejoin="round"/></svg><div class="build-cursor-label">'+person.name+' <span>'+person.role+'</span></div>';
-      buildCursors.appendChild(node);
-      return node;
-    });
-    const outlines = [];
-    const targets = ['.hero-title','.project-card','.about-section h2','.timeline-item','.contact-card'];
-    targets.forEach(selector => $$(selector).slice(0,3).forEach(el => {
-      const outline = document.createElement('div'); outline.className='build-outline';
-      outline.style.setProperty('--cursor-color', ['#9db5ff','#74e4ce','#ff9eb8'][outlines.length%3]);
-      buildLayer.appendChild(outline); outlines.push({node:outline,el});
-    }));
-    let buildStart = 0;
-    function moveBuildCursors(){
-      const w=window.innerWidth,h=window.innerHeight;
-      cursorNodes.forEach((node,i)=>{
-        const x= 8+w*(.12+((Math.sin(buildStart*.7+i*2.1)+1)*.34));
-        const y= 70+h*(.13+((Math.cos(buildStart*.55+i*1.7)+1)*.32));
-        node.style.transform='translate('+Math.min(w-130,x)+'px,'+Math.min(h-100,y)+'px)';
-      });
-      outlines.forEach(({node,el},i)=>{
-        const r=el.getBoundingClientRect();
-        if(r.width && r.height){node.style.left=r.left+'px';node.style.top=r.top+'px';node.style.width=r.width+'px';node.style.height=r.height+'px';node.classList.toggle('is-on',Math.sin(buildStart+i*1.4)>.25);}
-      });
-    }
-    function buildTick(){buildStart+=.018;moveBuildCursors();requestAnimationFrame(buildTick)}
-    requestAnimationFrame(buildTick);
-    window.addEventListener('load',()=>{buildLayer.classList.add('is-active');window.setTimeout(()=>buildLayer.classList.remove('is-active'),14500)},{once:true});
-    window.addEventListener('pointermove',event=>{
-      if(event.pointerType==='mouse' && buildLayer.classList.contains('is-active')){
-        cursorNodes[0].style.transform='translate('+event.clientX+'px,'+event.clientY+'px)';
-      }
-    },{passive:true});
-  }
-
   // In-view content reveal.
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach(entry => {
