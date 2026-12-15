@@ -9,6 +9,10 @@ gilbert-portfolio-v6/
 ├── index.html
 ├── styles.css
 ├── script.js
+├── scroll-build.js
+├── scroll-build.css
+├── collab-cursors.js
+├── collab-cursors.css
 ├── README.md
 ├── assets/
 │   ├── favicon.svg
@@ -60,6 +64,9 @@ gilbert-portfolio-v6/
 - Kartu lanyard yang dapat diseret dengan mouse atau touch, lalu kembali dengan gerakan pegas.
 - Navigasi responsif dan progress halaman.
 - Adegan proses yang tersusun bertahap saat discroll.
+- Setiap bagian utama dirakit saat mulai masuk viewport: teks terbuka dari kiri, kartu terbentuk dari bawah, dan visual muncul bertahap.
+- Empat kursor kolaborator mengikuti elemen yang sedang dibangun; panel LIVE BUILD menampilkan progres bagian yang sedang dirakit.
+- Animasi build berjalan satu kali per elemen, tetap selesai terlihat ketika pengguna scroll kembali, dan otomatis dinonaktifkan untuk preferensi reduced motion.
 - Generator ide mini dengan tombol salin.
 - FAQ accordion.
 - Demo Sate Master 3D di `projects/sate-master/index.html`; studi proyek Floe dan demo animasinya di `projects/floe/`.
