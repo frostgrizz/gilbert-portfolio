@@ -1,14 +1,12 @@
 /*
- * Scroll Build — each section is assembled as it enters the viewport.
- * This is an additive layer: it does not change the portfolio's content or layout.
+ * Scroll Build V3
+ * A fail-safe, scroll-triggered assembly layer for the existing portfolio.
+ * Content is only hidden after the observers and fallback handlers are ready.
  */
 (() => {
   'use strict';
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) return;
-
-  const sections = [
+  const sectionDefinitions = [
     {
       id: 'home', title: 'IDENTITY / THE START', pieces: [
         ['.hero-copy .eyebrow', 'line'], ['.hero-title', 'text'],
@@ -28,9 +26,19 @@
       ]
     },
     {
+      // This is the long pinned scrollytelling section visible in Evan's recording.
+      // It was missing from V2, which is why no build event or collaborator cursor ran there.
+      id: 'process', title: '03 / FROM THOUGHT TO FORM', pieces: [
+        ['.process-top', 'line'], ['.process-copy .process-eyebrow', 'line'],
+        ['.process-copy h2', 'text'], ['.process-copy > p:not(.process-eyebrow)', 'text'],
+        ['.process-readout', 'line'], ['.assembly-stage-head', 'line'],
+        ['.assembly-node', 'card'], ['.assembly-stage-foot', 'line'], ['.process-bottom', 'line']
+      ]
+    },
+    {
       id: 'toolkit', title: '04 / THE TOOLKIT', pieces: [
         ['.toolkit-section-heading', 'line'], ['.toolkit-header', 'text'],
-        ['.tool-card', 'card'], ['.toolkit-focus', 'media'], ['.toolkit-note', 'line']
+        ['.tool-card', 'card'], ['#toolkitFocus', 'media'], ['.toolkit-note', 'line']
       ]
     },
     {
@@ -72,9 +80,45 @@
     }
   ];
 
-  const sectionStates = new Map();
   const allItems = [];
+  const sectionStates = new Map();
+  const seenNodes = new WeakSet();
 
+  sectionDefinitions.forEach((definition) => {
+    const section = document.getElementById(definition.id);
+    if (!section) return;
+
+    const state = { section, title: definition.title, total: 0, completed: 0 };
+    sectionStates.set(section, state);
+
+    definition.pieces.forEach(([selector, kind]) => {
+      section.querySelectorAll(selector).forEach((node) => {
+        if (!(node instanceof Element) || seenNodes.has(node)) return;
+        seenNodes.add(node);
+        allItems.push({ node, kind, state, index: allItems.length });
+        state.total += 1;
+      });
+    });
+  });
+
+  if (!allItems.length) {
+    window.__portfolioScrollBuild = { ready: false, total: 0, reason: 'No matching build targets found.' };
+    return;
+  }
+
+  // Remove the old reveal opacity from selected items and their wrappers.
+  // This prevents the old reveal animation and the assembly animation from competing.
+  allItems.forEach(({ node }) => {
+    node.classList.remove('reveal', 'delay-1', 'delay-2', 'is-visible');
+    let parent = node.parentElement;
+    const stopAt = node.closest('section');
+    while (parent && parent !== stopAt) {
+      parent.classList.remove('reveal', 'delay-1', 'delay-2', 'is-visible');
+      parent = parent.parentElement;
+    }
+  });
+
+  // Build progress panel.
   const hud = document.createElement('aside');
   hud.className = 'scroll-build-hud';
   hud.setAttribute('aria-hidden', 'true');
@@ -93,22 +137,21 @@
   let hideHudTimer = 0;
 
   function emitCursorUpdate() {
-    const active = allItems.filter((item) => item.classList.contains('is-building') && item.isConnected);
+    const active = allItems.map((entry) => entry.node)
+      .filter((node) => node.isConnected && node.classList.contains('is-building'));
     document.dispatchEvent(new CustomEvent('portfolio:build-update', { detail: { active } }));
   }
 
-  function updateHud(state, completed = false) {
+  function updateHud(state, complete = false) {
     if (!state) return;
     currentState = state;
     window.clearTimeout(hideHudTimer);
     hudTitle.textContent = state.title;
-    const done = Math.min(state.completed, state.total);
-    hudCount.textContent = `${String(done).padStart(2, '0')} / ${String(state.total).padStart(2, '0')}`;
-    const progress = state.total ? (done / state.total) * 100 : 100;
-    hudFill.style.width = `${progress}%`;
-    hudStatus.textContent = completed ? 'SECTION ASSEMBLED' : 'ASSEMBLING ELEMENTS';
+    hudCount.textContent = `${String(state.completed).padStart(2, '0')} / ${String(state.total).padStart(2, '0')}`;
+    hudFill.style.width = `${state.total ? (state.completed / state.total) * 100 : 100}%`;
+    hudStatus.textContent = complete ? 'SECTION ASSEMBLED' : 'ASSEMBLING ELEMENTS';
     hud.classList.add('is-active');
-    if (completed) {
+    if (complete) {
       hideHudTimer = window.setTimeout(() => {
         if (currentState === state) hud.classList.remove('is-active');
       }, 1050);
@@ -118,7 +161,7 @@
   function markBuilt(item, state) {
     if (item.dataset.buildDone === 'true') return;
     item.dataset.buildDone = 'true';
-    item.classList.remove('is-building');
+    item.classList.remove('is-pending', 'is-building');
     item.classList.add('is-built');
     state.completed += 1;
     updateHud(state, state.completed >= state.total);
@@ -126,111 +169,82 @@
   }
 
   function startBuild(item, state) {
-    if (item.dataset.buildStarted === 'true') return;
+    if (!item || !state || item.dataset.buildStarted === 'true') return;
     item.dataset.buildStarted = 'true';
+    item.classList.remove('is-pending');
+    // Force a style boundary so the initial state is applied before the build begins.
+    void item.offsetWidth;
     item.classList.add('is-building');
-    state.started += 1;
     updateHud(state, false);
     emitCursorUpdate();
 
+    let finished = false;
     const finish = (event) => {
-      if (event && event.target !== item) return;
+      if (finished || (event && event.target !== item)) return;
+      finished = true;
       item.removeEventListener('animationend', finish);
       markBuilt(item, state);
     };
     item.addEventListener('animationend', finish);
 
-    // A fallback for browsers that skip CSS animation events after tab suspension.
     const delay = Number.parseFloat(item.style.getPropertyValue('--build-delay')) || 0;
-    const duration = Number.parseFloat(item.style.getPropertyValue('--build-time')) || 880;
-    window.setTimeout(() => finish(), delay + duration + 180);
+    const duration = Number.parseFloat(item.style.getPropertyValue('--build-time')) || 900;
+    // Fallback for suspended tabs, reduced-motion browser settings, or skipped animation events.
+    window.setTimeout(() => finish(), delay + duration + 260);
   }
 
-  sections.forEach((definition) => {
-    const section = document.getElementById(definition.id);
-    if (!section) return;
-
-    const state = {
-      section,
-      title: definition.title,
-      total: 0,
-      started: 0,
-      completed: 0
-    };
-    sectionStates.set(section, state);
-    section.classList.add('scroll-build-section');
-
-    const selected = new Set();
-    definition.pieces.forEach(([selector, kind]) => {
-      section.querySelectorAll(selector).forEach((node) => selected.add({ node, kind }));
-    });
-
-    const entries = Array.from(selected);
-    entries.forEach(({ node, kind }, index) => {
-      if (!(node instanceof HTMLElement) || node.dataset.scrollBuildReady === 'true') return;
-      node.dataset.scrollBuildReady = 'true';
-      node.dataset.buildKind = kind;
-      node.classList.add('scroll-build-item');
-      node.style.setProperty('--build-delay', `${(index % 4) * 74}ms`);
-      node.style.setProperty('--build-time', kind === 'media' ? '1040ms' : kind === 'card' ? '940ms' : '820ms');
-
-      // Remove old reveal classes from the selected element and any reveal wrapper.
-      // The original reveal observer can still run safely; the build animation now owns visibility.
-      node.classList.remove('reveal', 'delay-1', 'delay-2');
-      let parent = node.parentElement;
-      while (parent && parent !== section) {
-        parent.classList.remove('reveal', 'delay-1', 'delay-2');
-        parent = parent.parentElement;
-      }
-
-      node.dataset.buildStarted = 'false';
-      node.dataset.buildDone = 'false';
-      node.__portfolioBuildState = state;
-      state.total += 1;
-      allItems.push(node);
-    });
+  // Make elements pending only after the whole observer and fallback machinery is ready.
+  allItems.forEach(({ node, kind, index }) => {
+    node.dataset.buildKind = kind;
+    node.dataset.buildStarted = 'false';
+    node.dataset.buildDone = 'false';
+    node.classList.add('scroll-build-item', 'is-pending');
+    node.style.setProperty('--build-delay', `${(index % 5) * 82}ms`);
+    node.style.setProperty('--build-time', kind === 'media' ? '1120ms' : kind === 'card' ? '980ms' : '860ms');
   });
 
-  if (!allItems.length) {
-    hud.remove();
-    return;
-  }
+  const startIfVisible = (node) => {
+    if (!node || node.dataset.buildStarted === 'true') return;
+    const rect = node.getBoundingClientRect();
+    const visibleEdge = window.innerHeight * 0.9;
+    if (rect.top < visibleEdge && rect.bottom > 0 && rect.width > 1 && rect.height > 1) {
+      const entry = allItems.find((item) => item.node === node);
+      if (entry) startBuild(node, entry.state);
+    }
+  };
 
-  const itemObserver = ('IntersectionObserver' in window)
-    ? new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const item = entry.target;
-          const state = item.__portfolioBuildState;
-          if (state) startBuild(item, state);
-          observer.unobserve(item);
-        });
-      }, {
-        root: null,
-        rootMargin: '0px 0px -11% 0px',
-        threshold: 0.02
-      })
-    : null;
-
-  if (itemObserver) {
-    allItems.forEach((item) => itemObserver.observe(item));
-  } else {
-    const checkVisible = () => {
-      const edge = window.innerHeight * .89;
-      allItems.forEach((item) => {
-        if (item.dataset.buildStarted === 'true') return;
-        const rect = item.getBoundingClientRect();
-        if (rect.top < edge && rect.bottom > 0) startBuild(item, item.__portfolioBuildState);
+  let itemObserver = null;
+  if ('IntersectionObserver' in window) {
+    itemObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        startIfVisible(entry.target);
+        observer.unobserve(entry.target);
       });
-    };
-    window.addEventListener('scroll', checkVisible, { passive: true });
-    window.addEventListener('resize', checkVisible, { passive: true });
-    checkVisible();
+    }, { root: null, rootMargin: '0px 0px -10% 0px', threshold: 0.015 });
+    allItems.forEach(({ node }) => itemObserver.observe(node));
   }
 
-  // Expose a tiny diagnostic hook for local testing without affecting the page UI.
+  // A second lightweight visibility check covers fast anchor jumps and browser quirks.
+  let fallbackQueued = false;
+  function checkVisibleItems() {
+    if (fallbackQueued) return;
+    fallbackQueued = true;
+    requestAnimationFrame(() => {
+      fallbackQueued = false;
+      allItems.forEach(({ node }) => startIfVisible(node));
+    });
+  }
+  window.addEventListener('scroll', checkVisibleItems, { passive: true });
+  window.addEventListener('resize', checkVisibleItems, { passive: true });
+  window.addEventListener('hashchange', () => window.setTimeout(checkVisibleItems, 80));
+  checkVisibleItems();
+
+  // Expose diagnostics for easy local verification.
   window.__portfolioScrollBuild = {
+    ready: true,
     total: allItems.length,
     sections: Array.from(sectionStates.values()).map((state) => ({ id: state.section.id, total: state.total }))
   };
+  document.documentElement.classList.add('scroll-build-enabled');
 })();

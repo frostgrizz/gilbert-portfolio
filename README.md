@@ -64,9 +64,10 @@ gilbert-portfolio-v6/
 - Kartu lanyard yang dapat diseret dengan mouse atau touch, lalu kembali dengan gerakan pegas.
 - Navigasi responsif dan progress halaman.
 - Adegan proses yang tersusun bertahap saat discroll.
-- Setiap bagian utama dirakit saat mulai masuk viewport: teks terbuka dari kiri, kartu terbentuk dari bawah, dan visual muncul bertahap.
+- Setiap bagian utama dirakit saat mulai masuk viewport: teks terbuka dari kiri, kartu dan visual disusun bertahap, lalu hasilnya tetap terlihat ketika pengguna scroll kembali.
 - Empat kursor kolaborator mengikuti elemen yang sedang dibangun; panel LIVE BUILD menampilkan progres bagian yang sedang dirakit.
-- Animasi build berjalan satu kali per elemen, tetap selesai terlihat ketika pengguna scroll kembali, dan otomatis dinonaktifkan untuk preferensi reduced motion.
+- Bagian PROCESS menghubungkan empat kursor langsung dengan progres scrollytelling IDEA → STRUCTURE → BUILD → LIVE, sehingga kursor tetap bergerak sepanjang bagian tersebut.
+- Animasi build memakai fallback scroll-check agar tetap aktif saat pengguna melakukan scroll cepat atau lompat ke anchor. Konten tidak disembunyikan jika lapisan JavaScript gagal dimuat.
 - Generator ide mini dengan tombol salin.
 - FAQ accordion.
 - Demo Sate Master 3D di `projects/sate-master/index.html`; studi proyek Floe dan demo animasinya di `projects/floe/`.

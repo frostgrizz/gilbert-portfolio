@@ -1,19 +1,15 @@
-/* Live-build cursor layer: visual only, never captures input or changes layout. */
+/* Live editor-style collaborators: visual only and never captures pointer input. */
 .collab-cursor-layer {
   position: fixed;
   inset: 0;
-  z-index: 88;
-  overflow: hidden;
+  z-index: 9998;
+  overflow: visible;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .55s ease, visibility .55s ease;
-  contain: layout paint;
+  transition: opacity .24s ease, visibility .24s ease;
 }
-.collab-cursor-layer.is-active {
-  opacity: 1;
-  visibility: visible;
-}
+.collab-cursor-layer.is-active { opacity: 1; visibility: visible; }
 
 .collab-selection {
   position: fixed;
@@ -27,22 +23,10 @@
   box-shadow: 0 0 0 1px rgba(10,15,30,.08), 0 0 18px var(--agent-glow, rgba(138,166,255,.12));
   opacity: 0;
   transform: scale(.985);
-  transition: left .65s cubic-bezier(.2,.7,.2,1), top .65s cubic-bezier(.2,.7,.2,1), width .65s cubic-bezier(.2,.7,.2,1), height .65s cubic-bezier(.2,.7,.2,1), opacity .3s ease, transform .5s ease;
+  transition: left .34s cubic-bezier(.2,.7,.2,1), top .34s cubic-bezier(.2,.7,.2,1), width .34s cubic-bezier(.2,.7,.2,1), height .34s cubic-bezier(.2,.7,.2,1), opacity .2s ease, transform .25s ease;
 }
-.collab-selection.is-visible {
-  opacity: .9;
-  transform: scale(1);
-}
-.collab-selection::before,
-.collab-selection::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--agent-color, #8aa6ff);
-  border: 1px solid rgba(255,255,255,.85);
-  border-radius: 1px;
-}
+.collab-selection.is-visible { opacity: .95; transform: scale(1); }
+.collab-selection::before, .collab-selection::after { content: ""; position: absolute; width: 6px; height: 6px; background: var(--agent-color, #8aa6ff); border: 1px solid rgba(255,255,255,.85); border-radius: 1px; }
 .collab-selection::before { left: -4px; top: -4px; }
 .collab-selection::after { right: -4px; bottom: -4px; }
 .collab-selection-tag {
@@ -71,24 +55,13 @@
   gap: 2px;
   opacity: 0;
   transform: translate3d(-40px,-40px,0);
-  transition: transform 1.05s cubic-bezier(.2,.7,.2,1), opacity .25s ease;
+  transition: transform .48s cubic-bezier(.2,.7,.2,1), opacity .18s ease;
   filter: drop-shadow(0 2px 4px rgba(7,12,28,.18));
   will-change: transform;
 }
 .collab-pointer.is-visible { opacity: 1; }
-.collab-pointer svg {
-  display: block;
-  width: 19px;
-  height: 24px;
-  flex: none;
-  overflow: visible;
-}
-.collab-pointer svg path {
-  fill: var(--agent-color, #8aa6ff);
-  stroke: #101323;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}
+.collab-pointer svg { display: block; width: 19px; height: 24px; flex: none; overflow: visible; }
+.collab-pointer svg path { fill: var(--agent-color, #8aa6ff); stroke: #101323; stroke-width: 1.5; stroke-linejoin: round; }
 .collab-pointer-label {
   display: inline-flex;
   align-items: center;
@@ -102,20 +75,12 @@
   white-space: nowrap;
   box-shadow: 0 3px 10px rgba(8,12,24,.14);
 }
-.collab-pointer-label small {
-  font: 500 7px/1.2 "DM Mono", ui-monospace, monospace;
-  opacity: .68;
-  letter-spacing: .04em;
-}
-.collab-pointer:nth-of-type(even) .collab-pointer-label {
-  border-radius: 6px 2px 6px 6px;
-}
+.collab-pointer-label small { font: 500 7px/1.2 "DM Mono", ui-monospace, monospace; opacity: .68; letter-spacing: .04em; }
+.collab-pointer:nth-of-type(even) .collab-pointer-label { border-radius: 6px 2px 6px 6px; }
 
-@media (max-width: 700px) {
-  .collab-cursor-layer { display: none; }
-}
+@media (max-width: 700px) { .collab-cursor-layer { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .collab-cursor-layer,
-  .collab-selection,
-  .collab-pointer { transition: none !important; }
+  .collab-cursor-layer { transition-duration: .2s !important; }
+  .collab-selection { transition-duration: .25s !important; }
+  .collab-pointer { transition-duration: .35s !important; }
 }
