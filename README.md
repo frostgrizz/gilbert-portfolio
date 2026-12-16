@@ -103,3 +103,14 @@ Floe ditampilkan sebagai proyek aplikasi desktop Windows pada `projects/floe/`. 
 
 Floe official website and download entry point: https://floe.web.id/
 The notch mascot uses `assets/grizz-head.svg`, based on the supplied Grizz reference.
+
+
+## Scroll Build V4 — Smooth refinement
+
+- Collaborator cursors now follow elements with time-based easing instead of competing CSS transitions.
+- Cursor icons and labels stay outside selected content; the pointer is hidden if a safe margin is unavailable.
+- Selection outlines no longer stack on the same target, and active targets are chosen from the section nearest the viewport centre.
+- Build reveals use softer easing and section-local stagger timing. Fast scrolls and anchor jumps no longer leave off-screen elements hidden.
+- The original page design, lanyard, projects, Process scrollytelling, SEO metadata, and page content are retained.
+
+See `BUILD-ANIMATION-NOTES.md` for the interaction details.

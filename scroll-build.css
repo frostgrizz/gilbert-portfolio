@@ -1,54 +1,50 @@
-/* Scroll-driven assembly layer. Default content stays visible unless JS is ready. */
+/* Scroll-triggered assembly: soft motion, low blur, and no expensive perpetual effects. */
 .scroll-build-item {
   --build-delay: 0ms;
   --build-time: 900ms;
+  transform-origin: 50% 50%;
 }
 
-/* Pending is applied only after the JS observers are installed successfully. */
 .scroll-build-item.is-pending {
   opacity: 0;
   clip-path: inset(0 0 100% 0);
-  filter: blur(7px);
+  visibility: hidden;
 }
-
 .scroll-build-item.is-building {
+  visibility: visible;
   animation-duration: var(--build-time);
   animation-delay: var(--build-delay);
-  animation-timing-function: cubic-bezier(.18,.74,.2,1);
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
   animation-fill-mode: both;
   animation-iteration-count: 1;
-  will-change: clip-path, opacity, filter;
+  will-change: clip-path, opacity, transform;
 }
-
 .scroll-build-item[data-build-kind="text"].is-building { animation-name: scroll-build-text; }
 .scroll-build-item[data-build-kind="line"].is-building { animation-name: scroll-build-line; }
 .scroll-build-item[data-build-kind="media"].is-building { animation-name: scroll-build-media; }
 .scroll-build-item[data-build-kind="card"].is-building { animation-name: scroll-build-card; }
 
 @keyframes scroll-build-text {
-  0% { clip-path: inset(0 100% 0 0); opacity: .04; filter: blur(9px); }
-  24% { opacity: .58; filter: blur(3px); }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+  0% { clip-path: inset(0 100% 0 0); opacity: 0; transform: translate3d(-10px, 5px, 0); }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes scroll-build-line {
-  0% { clip-path: inset(0 100% 0 0); opacity: .08; filter: blur(5px); }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+  0% { clip-path: inset(0 100% 0 0); opacity: 0; transform: translate3d(-7px, 5px, 0); }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes scroll-build-media {
-  0% { clip-path: inset(100% 0 0 0); opacity: .02; filter: blur(11px); }
-  36% { opacity: .72; filter: blur(3px); }
-  100% { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+  0% { clip-path: inset(7% 5% 7% 5% round 14px); opacity: 0; transform: translate3d(0, 15px, 0) scale(.975); }
+  100% { clip-path: inset(0 0 0 0 round 0); opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes scroll-build-card {
-  0% { clip-path: inset(0 0 100% 0 round 12px); opacity: .02; filter: blur(9px); }
-  34% { opacity: .48; filter: blur(4px); }
-  100% { clip-path: inset(0 0 0 0 round 12px); opacity: 1; filter: blur(0); }
+  0% { clip-path: inset(0 0 100% 0 round 12px); opacity: 0; transform: translate3d(0, 17px, 0) scale(.985); }
+  100% { clip-path: inset(0 0 0 0 round 12px); opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .scroll-build-item.is-built {
   opacity: 1;
   clip-path: inset(0 0 0 0);
-  filter: none;
+  visibility: visible;
   will-change: auto;
 }
 
@@ -61,30 +57,30 @@
   width: min(244px, calc(100vw - 28px));
   padding: 12px 14px 13px;
   color: #eef2ff;
-  background: rgba(14, 19, 38, .93);
-  border: 1px solid rgba(153, 174, 255, .3);
+  background: rgba(14, 19, 38, .91);
+  border: 1px solid rgba(153, 174, 255, .26);
   border-radius: 9px;
-  box-shadow: 0 14px 42px rgba(11, 17, 39, .22), inset 0 1px 0 rgba(255,255,255,.08);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(11, 17, 39, .18), inset 0 1px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   font-family: "DM Mono", ui-monospace, monospace;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  transform: translate3d(0, 8px, 0);
   visibility: hidden;
-  transition: opacity .28s ease, transform .35s cubic-bezier(.2,.7,.2,1), visibility .28s ease;
+  transition: opacity .32s ease, transform .42s cubic-bezier(.22,1,.36,1), visibility .32s ease;
 }
 .scroll-build-hud.is-active { opacity: 1; transform: translate3d(0, 0, 0); visibility: visible; }
 .build-hud-top, .build-hud-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .build-hud-top { margin-bottom: 8px; color: #aebcf6; font-size: 8px; letter-spacing: .14em; }
 .build-hud-live { display: inline-flex; align-items: center; gap: 6px; color: #8ce3cb; }
-.build-hud-live i { width: 6px; height: 6px; border-radius: 50%; background: #73e0be; box-shadow: 0 0 0 3px rgba(115,224,190,.12), 0 0 10px rgba(115,224,190,.75); animation: build-hud-pulse 1.35s ease-in-out infinite; }
+.build-hud-live i { width: 6px; height: 6px; border-radius: 50%; background: #73e0be; box-shadow: 0 0 0 3px rgba(115,224,190,.10), 0 0 8px rgba(115,224,190,.6); animation: build-hud-pulse 1.8s ease-in-out infinite; }
 .build-hud-section { display: block; overflow: hidden; margin-bottom: 9px; color: #fff; font: 600 11px/1.35 "Manrope", Arial, sans-serif; letter-spacing: .035em; text-overflow: ellipsis; white-space: nowrap; }
 .build-hud-meta { color: #929dbd; font-size: 8px; letter-spacing: .08em; }
 .build-hud-count { color: #d5ddff; font-size: 9px; }
 .build-hud-track { height: 2px; overflow: hidden; margin-top: 9px; background: rgba(170,184,235,.16); border-radius: 4px; }
-.build-hud-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #86a8ff, #83e2c8); border-radius: inherit; box-shadow: 0 0 10px rgba(134,168,255,.45); transition: width .35s cubic-bezier(.2,.7,.2,1); }
-@keyframes build-hud-pulse { 0%, 100% { opacity: .55; transform: scale(.82); } 50% { opacity: 1; transform: scale(1); } }
+.build-hud-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #86a8ff, #83e2c8); border-radius: inherit; box-shadow: 0 0 8px rgba(134,168,255,.35); transition: width .48s cubic-bezier(.22,1,.36,1); }
+@keyframes build-hud-pulse { 0%, 100% { opacity: .52; transform: scale(.9); } 50% { opacity: 1; transform: scale(1); } }
 
 @media (max-width: 700px) {
   .scroll-build-hud { right: 12px; bottom: 12px; width: min(208px, calc(100vw - 24px)); padding: 10px 11px; border-radius: 8px; }
@@ -93,10 +89,8 @@
   .scroll-build-item.is-pending { filter: none; }
 }
 
-/* styles.css has a broad reduced-motion override. The portfolio's explicit build
-   interaction remains intentionally visible, with a calm rather than flashing pace. */
 @media (prefers-reduced-motion: reduce) {
   .scroll-build-item.is-building { animation-duration: var(--build-time) !important; animation-delay: var(--build-delay) !important; }
   .scroll-build-hud { transition-duration: .25s !important; }
-  .build-hud-live i { animation-duration: 1.5s !important; }
+  .build-hud-live i { animation-duration: 2s !important; }
 }

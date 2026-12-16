@@ -1,10 +1,10 @@
-# Scroll Build V3 — What changed
+# Scroll Build V4 — Smoothness and stability refinements
 
-- Added the missing `#process` section to the scroll-build targets. The process section shown in the supplied screen recording is now part of the build sequence.
-- Connected four collaborative cursors to the existing four-stage Process scrollytelling animation. They follow the title, process nodes, stage readout, and live/code preview as the visitor scrolls through the pinned section.
-- Kept the existing page content, visual design, project pages, lanyard interaction, opening sequence, SEO metadata, sitemap, and robots file.
-- Added a fail-safe: content stays visible by default. The pending/hidden state is only applied after the build observer and scroll fallback are installed.
-- Removed browser pointer/reduced-motion checks that caused the collaborator layer to exit before it could mount on some desktop setups.
-- Mobile still avoids the large cursor overlay; the content and standard responsive layout remain available.
-
-The new interaction is additive. `script.js` and the original Process scrollytelling logic are preserved.
+- Replaced CSS-transition chasing with one time-based animation-frame loop and exponential easing, so cursor motion stays consistent across different refresh rates.
+- Moved collaborator pointers and their labels to clear margins around selected elements. If no safe margin exists, the pointer is hidden rather than placed on top of text.
+- Limited selection outlines to one per unique target to prevent duplicated frames from stacking when several collaborators work on the same element.
+- Added visibility-aware target selection so cursors stay with the section nearest the centre of the viewport instead of jumping between sections during fast scrolling.
+- Smoothed selection-frame resizing and snapped only when a large jump would leave a stale frame on another section.
+- Changed build reveals to softer easing, shorter blur-free movement, and section-local stagger timing.
+- Throttled the fallback visibility scan and made skipped-offscreen elements complete immediately. This prevents blank sections when someone scrolls quickly or jumps to an anchor.
+- Preserved the Process section's existing four-stage scrollytelling and all original portfolio content and project interactions.
